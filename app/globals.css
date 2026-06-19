@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/*
+  nog digital — design tokens
+  Tema escuro travado (Page Theme Lock). Off-black, nunca #000.
+  Accent: azul eletrico unico (~#3b6ef6), saturacao controlada, sem neon/glow.
+  Shape lock: botoes = pill; cards/inputs = rounded-2xl (16px).
+*/
+
+:root {
+  /* superficies (off-black, escala fria) */
+  --bg: #0a0b0f;          /* fundo base */
+  --bg-elevated: #101218; /* cards / secoes elevadas */
+  --bg-subtle: #0d0f14;   /* faixas alternadas dentro do mesmo tema */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* texto */
+  --text: #f4f6fb;        /* titulos / alto contraste */
+  --text-muted: #a7adbe;  /* corpo */
+  --text-faint: #6c7282;  /* legendas / labels */
+
+  /* accent unico */
+  --accent: #3b6ef6;
+  --accent-hover: #4d7df8;
+  --accent-soft: rgba(59, 110, 246, 0.12);
+  --on-accent: #ffffff;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+
+  /* Aliases no padrão shadcn (background/foreground), mapeados na paleta
+     existente. Geram as utilities bg-background / text-foreground usadas pelo
+     CinematicHero. Obs: por estarem em @theme inline, NÃO viram custom property
+     no :root — então CSS cru deve usar var(--text)/var(--bg), não var(--color-*). */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-muted-foreground: var(--text-muted);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --radius-card: 1rem; /* 16px shape lock */
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* foco visivel e consistente (acessibilidade / teclado) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/*
+  Entrada do hero via CSS (acima da dobra / LCP).
+  Conteudo fica VISIVEL por padrao (bom pra SEO e no-JS). A animacao so
+  roda quando o usuario nao pediu menos movimento.
+*/
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    opacity: 0;
+    animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+/*
+  Fundo tech animado (seção "Visível"). Tudo em CSS, anima so transform/
+  background-position (GPU), zero asset de rede. Respeita reduced-motion.
+*/
+.tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(59, 110, 246, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 110, 246, 0.12) 1px, transparent 1px);
+  background-size: 60px 60px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 85% 75% at 50% 45%,
+    #000 25%,
+    transparent 80%
+  );
+  mask-image: radial-gradient(
+    ellipse 85% 75% at 50% 45%,
+    #000 25%,
+    transparent 80%
+  );
+  animation: grid-pan 5s linear infinite;
+}
+
+.tech-glow {
+  border-radius: 9999px;
+  filter: blur(120px);
+  will-change: transform;
+}
+
+.tech-scan {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(59, 110, 246, 0.1) 45%,
+    rgba(120, 160, 255, 0.16) 50%,
+    rgba(59, 110, 246, 0.1) 55%,
+    transparent
+  );
+  animation: scan-y 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes grid-pan {
+  to {
+    background-position:
+      60px -60px,
+      60px -60px;
+  }
+}
+
+@keyframes glow-drift-a {
+  0%,
+  100% {
+    transform: translate(-12%, -8%) scale(1);
+  }
+  50% {
+    transform: translate(10%, 6%) scale(1.15);
+  }
+}
+
+@keyframes glow-drift-b {
+  0%,
+  100% {
+    transform: translate(14%, 10%) scale(1.1);
+  }
+  50% {
+    transform: translate(-8%, -6%) scale(0.95);
+  }
+}
+
+@keyframes scan-y {
+  0% {
+    transform: translateY(-60%);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(160%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-grid,
+  .tech-scan,
+  .tech-glow {
+    animation: none !important;
+  }
+}
+
+/* grain fixo, pointer-events-none, fora de containers que rolam (perf) */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
